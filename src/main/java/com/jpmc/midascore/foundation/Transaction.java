@@ -17,6 +17,13 @@ public class Transaction {
         this.amount = amount;
     }
 
+    public Transaction(int senderId, int recipientId, double amount) {
+    this.senderId = senderId;
+    this.recipientId = recipientId;
+    this.amount = (float) amount;
+    }
+
+
     public long getSenderId() {
         return senderId;
     }

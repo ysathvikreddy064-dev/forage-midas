@@ -8,9 +8,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.annotation.DirtiesContext;
 
+import com.jpmc.midascore.foundation.Transaction;
+
 @SpringBootTest
 @DirtiesContext
-@EmbeddedKafka(partitions = 1, brokerProperties = {"listeners=PLAINTEXT://localhost:9092", "port=9092"})
+@EmbeddedKafka(partitions = 1, topics = { "test-topic" })
 class TaskTwoTests {
     static final Logger logger = LoggerFactory.getLogger(TaskTwoTests.class);
 
@@ -24,7 +26,8 @@ class TaskTwoTests {
     void task_two_verifier() throws InterruptedException {
         String[] transactionLines = fileLoader.loadStrings("/test_data/poiuytrewq.uiop");
         for (String transactionLine : transactionLines) {
-            kafkaProducer.send(transactionLine);
+            Transaction transaction = parseTransaction(transactionLine);
+            kafkaProducer.send(transaction);  // send the parsed Transaction object
         }
         Thread.sleep(2000);
         logger.info("----------------------------------------------------------");
@@ -38,4 +41,12 @@ class TaskTwoTests {
         }
     }
 
+    private Transaction parseTransaction(String transactionLine) {
+        // Assuming the transactionLine is CSV with senderId, recipientId, amount
+        String[] parts = transactionLine.split(",");
+        long senderId = Long.parseLong(parts[0].trim());
+        long recipientId = Long.parseLong(parts[1].trim());
+        float amount = Float.parseFloat(parts[2].trim());
+        return new Transaction(senderId, recipientId, amount);
+    }
 }
